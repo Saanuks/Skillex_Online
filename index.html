@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillHub - Online Learning Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="notification-container"></div>
+    <div id="app">
+        <!-- Dynamic content will be injected here -->
+    </div>
+
+    <!-- Quiz Engine Overlay -->
+    <div id="quiz-overlay" style="display: none;">
+        <div class="quiz-header">
+            <div class="quiz-timer" id="quiz-timer">--:--</div>
+            <div id="quiz-progress">Question 1 of X</div>
+        </div>
+        <div id="quiz-content" class="quiz-content">
+            <!-- Questions rendered here -->
+        </div>
+        <div class="quiz-footer">
+            <button id="quiz-submit-btn" class="btn">Submit Assessment</button>
+        </div>
+    </div>
+
+    
+    <!-- Environment Config / Replace these with your Supabase keys later -->
+    <script>
+        window.ENV = {
+            SUPABASE_URL: 'https://xlrzlceoaczuzcnrvvjv.supabase.co',
+            SUPABASE_ANON_KEY: 'sb_publishable__4_-pEJW4J0mIhuD1U9G4w_7nEEgASP'
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Emergency Error Catcher: Prints any silent javascript errors directly to the screen!
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+            document.getElementById('app').innerHTML = 
+                '<div style="color: red; padding: 20px; background: white; margin: 20px; border-radius: 10px;">' +
+                '<h3>Oh no! An error occurred:</h3>' +
+                '<p>' + msg + '</p>' +
+                '<p>Line: ' + lineNo + '</p>' +
+                '</div>';
+            return false;
+        };
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
