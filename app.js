@@ -72,47 +72,62 @@ async function handleAuthChange(session) {
 
 // --- Auth UI (Login / Register) ---
 function renderAuth(isLogin = true) {
+    document.body.className = 'theme-learner';
+    
     appDiv.innerHTML = `
-        <div class="auth-container">
-            <div class="auth-header">
-                <h1>SkillHub</h1>
-                <p>${isLogin ? 'Welcome back! Log in to continue learning.' : 'Create an account to start your journey.'}</p>
-            </div>
-            
-            <form id="auth-form">
-                ${!isLogin ? `
-                    <div class="input-group">
-                        <label>Account Type</label>
-                        <select id="role-select" onchange="document.getElementById('passcode-group').style.display = this.value === 'owner' ? 'block' : 'none'">
-                            <option value="learner">Learner</option>
-                            <option value="owner">Platform Owner (Admin)</option>
-                        </select>
-                    </div>
-                    <div class="input-group" id="passcode-group" style="display: none;">
-                        <label>Owner Passcode</label>
-                        <input type="password" id="owner-passcode" placeholder="Enter secret passcode">
-                    </div>
-                    <div class="input-group">
-                        <label>Full Name</label>
-                        <input type="text" id="name" required placeholder="John Doe" autocomplete="name">
-                    </div>
-                ` : ''}
-                <div class="input-group">
-                    <label>Email Address</label>
-                    <input type="email" id="email" required placeholder="name@example.com" autocomplete="email">
-                </div>
-                <div class="input-group">
-                    <label>Password</label>
-                    <input type="password" id="password" required placeholder="••••••••">
+        <div class="auth-wrapper">
+            <div class="card auth-card">
+                <div class="brand-logo" style="justify-content: center; margin-bottom: 32px; font-size: 36px;">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 3c-4.418 0-8 3.582-8 8 0 2.45 1.104 4.64 2.833 6.096-.282.721-.762 1.488-1.5 2.196a.5.5 0 0 0 .346.854c1.782.023 3.32-.472 4.41-1.189C10.74 18.828 11.362 19 12 19c4.418 0 8-3.582 8-8s-3.582-8-8-8zm0 14c-.61 0-1.205-.09-1.776-.256a.5.5 0 0 0-.486.104c-.87.674-2.04 1.1-3.32 1.15.545-.63 1-1.34 1.258-2.115a.5.5 0 0 0-.17-.55C6.162 14.07 5 12.164 5 11c0-3.86 3.14-7 7-7s7 3.14 7 7-3.14 7-7 7z" fill-rule="nonzero"/>
+                        <circle cx="12" cy="11" r="3" fill="var(--primary)" opacity="0.8"/>
+                        <path d="M12 8v6M9 11h6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Skillex
                 </div>
                 
-                <button type="submit" class="btn">${isLogin ? 'Sign In' : 'Create Account'}</button>
-            </form>
-            
-            <div class="toggle-auth">
-                ${isLogin 
-                    ? `Don't have an account? <span id="toggle-btn">Sign up</span>` 
-                    : `Already have an account? <span id="toggle-btn">Log in</span>`}
+                <div style="text-align: center; margin-bottom: 24px;">
+                    <h2 style="font-size: 24px;">${isLogin ? 'Welcome Back!' : 'Start Your Journey'}</h2>
+                    <p style="color: var(--text-secondary); font-size: 15px;">
+                        ${isLogin ? 'Sign in to jump back into your learning paths.' : 'Create an account to master new skills.'}
+                    </p>
+                </div>
+                
+                <form id="auth-form">
+                    ${!isLogin ? `
+                        <div class="form-group">
+                            <label>Account Type</label>
+                            <select id="role-select" onchange="document.getElementById('passcode-group').style.display = this.value === 'owner' ? 'block' : 'none'">
+                                <option value="learner">Learner</option>
+                                <option value="owner">Platform Owner (Admin)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="passcode-group" style="display: none;">
+                            <label>Owner Passcode <span style="color:var(--accent)">*</span></label>
+                            <input type="password" id="owner-passcode" placeholder="Enter secret passcode">
+                        </div>
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="name" required placeholder="Display Name" autocomplete="name">
+                        </div>
+                    ` : ''}
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="email" required placeholder="hello@skillex.com" autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" required placeholder="••••••••">
+                    </div>
+                    
+                    <button type="submit" class="btn" style="width: 100%; margin-top: 8px;">${isLogin ? 'Log In to Skillex' : 'Join Skillex'}</button>
+                </form>
+                
+                <div class="auth-toggle">
+                    ${isLogin 
+                        ? `Don't have an account? <span id="toggle-btn">Sign up instead</span>` 
+                        : `Ready to jump in? <span id="toggle-btn">Log in now</span>`}
+                </div>
             </div>
         </div>
     `;
@@ -139,12 +154,6 @@ function renderAuth(isLogin = true) {
             const passcode = document.getElementById('owner-passcode').value;
             
             if (role === 'owner') {
-                const VALID_OWNERS = [
-                    { name: 'Thasni', email: 'thasni@gmail.com', password: 'Thasni@123' },
-                    { name: 'Rahana', email: 'rahana@gmail.com', password: 'Rahana@123' },
-                    { name: 'Steena', email: 'steena@gmail.com', password: 'Steena@123' }
-                ];
-
                 if (passcode !== 'OWNER2026!') {
                     showNotification("Invalid owner passcode!", "error");
                     submitBtn.innerText = 'Create Account';
@@ -152,27 +161,28 @@ function renderAuth(isLogin = true) {
                     return;
                 }
 
-                const isAuthorized = VALID_OWNERS.some(o => 
-                    o.email.toLowerCase() === email.toLowerCase() &&
-                    o.password === password &&
-                    o.name.toLowerCase() === name.toLowerCase()
-                );
-
-                if (!isAuthorized) {
-                    showNotification("Unrecognized owner credentials! Access denied.", "error");
-                    submitBtn.innerText = 'Create Account';
-                    submitBtn.disabled = false;
-                    return;
+                // First attempt to log in seamlessly (since accounts were seeded in the backend)
+                res = await supabaseClient.auth.signInWithPassword({ email, password });
+                
+                // If login fails (user hasn't been created yet), create the account
+                if (res.error) {
+                    res = await supabaseClient.auth.signUp({
+                        email, 
+                        password,
+                        options: {
+                            data: { full_name: name, role: 'owner' }
+                        }
+                    });
                 }
+            } else {
+                res = await supabaseClient.auth.signUp({
+                    email, 
+                    password,
+                    options: {
+                        data: { full_name: name, role: role }
+                    }
+                });
             }
-
-            res = await supabaseClient.auth.signUp({
-                email, 
-                password,
-                options: {
-                    data: { full_name: name, role: role }
-                }
-            });
         }
 
         if (res.error) {
@@ -189,97 +199,110 @@ function renderAuth(isLogin = true) {
 
 // --- Dashboard UI Routing ---
 async function renderDashboard() {
-    if (currentLearnerData && currentLearnerData.role === 'owner') {
+    const ownerEmails = ['jahana@gmail.com', 'tasni@gmail.com', 'steena@gmail.com'];
+    const isHardcodedOwner = currentUser && ownerEmails.includes(currentUser.email?.toLowerCase());
+
+    if (isHardcodedOwner || (currentLearnerData && currentLearnerData.role === 'owner')) {
         return renderOwnerDashboard();
     }
     return renderLearnerDashboard();
 }
 
 async function renderLearnerDashboard() {
+    // Set theme for Learner
+    document.body.className = 'theme-learner';
+
     appDiv.innerHTML = `
-        <div class="dashboard-nav">
-            <h2>Welcome, ${currentLearnerData ? currentLearnerData.name : 'Student'}! 👋</h2>
-            <div class="user-info">
-                <span>${currentUser.email}</span>
-                <button id="logout-btn" class="btn btn-secondary" style="width: auto; padding: 0.5rem 1rem;">Log Out</button>
+        <div class="dashboard-layout">
+            <div class="top-nav">
+                <div class="brand-logo" style="margin: 0;">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 3c-4.418 0-8 3.582-8 8 0 2.45 1.104 4.64 2.833 6.096-.282.721-.762 1.488-1.5 2.196a.5.5 0 0 0 .346.854c1.782.023 3.32-.472 4.41-1.189C10.74 18.828 11.362 19 12 19c4.418 0 8-3.582 8-8s-3.582-8-8-8zm0 14c-.61 0-1.205-.09-1.776-.256a.5.5 0 0 0-.486.104c-.87.674-2.04 1.1-3.32 1.15.545-.63 1-1.34 1.258-2.115a.5.5 0 0 0-.17-.55C6.162 14.07 5 12.164 5 11c0-3.86 3.14-7 7-7s7 3.14 7 7-3.14 7-7 7z" fill-rule="nonzero"/>
+                        <circle cx="12" cy="11" r="3" fill="var(--primary)" opacity="0.8"/>
+                        <path d="M12 8v6M9 11h6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Skillex
+                </div>
+                <div class="nav-profile">
+                    <span style="color: var(--text-secondary);">${currentUser.email}</span>
+                    <button id="logout-btn" class="btn" style="padding: 8px 16px; font-size: 14px;">Sign Out</button>
+                    <div class="avatar">${currentLearnerData && currentLearnerData.name ? currentLearnerData.name.charAt(0).toUpperCase() : 'S'}</div>
+                </div>
             </div>
-        </div>
-        
-        <div id="study-assistant-container"></div>
-        
-        <div class="dashboard-grid">
-            <!-- Left Column: Generator -->
-            <div class="card delay-1">
-                <div class="card-header">
-                    <h3>Design Your Assessment & Path 🚀</h3>
-                </div>
-                <form id="generator-form">
-                    <div class="input-group">
-                        <label>Select Skill</label>
-                        <select id="gen-skill" required>
-                            <option value="">Loading skills...</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Target Difficulty</label>
-                        <select id="gen-difficulty" required>
-                            <option value="Beginner">Beginner</option>
-                            <option value="Intermediate">Intermediate</option>
-                            <option value="Advanced">Advanced</option>
-                        </select>
-                    </div>
-                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
-                    <h4 style="margin-bottom: 1rem; color: var(--text-secondary);">Assessment & Path Rules</h4>
-                    
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="input-group">
-                            <label>Quiz Questions</label>
-                            <input type="number" id="gen-questions" min="1" max="50" value="5" required>
-                        </div>
-                        <div class="input-group">
-                            <label>Quiz Time Limit (Mins)</label>
-                            <input type="number" id="gen-time" min="1" max="120" value="10" required>
-                        </div>
-                    </div>
-                    
-                    <div class="input-group" style="margin-top: 0.5rem;">
-                        <label>Target Path Hours (For Path Generation)</label>
-                        <input type="number" id="gen-path-time" min="1" max="100" value="20" required>
-                    </div>
-                    
-                    <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
-                        <button type="button" id="btn-gen-quiz" class="btn" style="flex: 1;">Generate Assessment</button>
-                        <button type="button" id="btn-gen-path" class="btn" style="flex: 1; background: var(--secondary-color);">Generate Path</button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Right Column: My Profile -->
-            <div class="card delay-2">
-                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                    <h3>My Enrollments (Paths)</h3>
-                    <button onclick="loadMyPaths()" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Refresh</button>
-                </div>
-                <div class="item-list" id="my-paths-list" style="margin-bottom: 2rem;">
-                    <p style="color: var(--text-secondary); text-align: center;">Loading...</p>
-                </div>
-
-                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                    <h3>My Pending Assessments</h3>
-                    <button onclick="loadMyAssessments()" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Refresh</button>
-                </div>
-                <div class="item-list" id="my-assessments-list" style="margin-bottom: 2rem;">
-                    <p style="color: var(--text-secondary); text-align: center;">Loading...</p>
+            
+            <div class="main-content">
+                <div style="margin-bottom: 40px;">
+                    <h1 class="text-gradient">Ready to level up, ${currentLearnerData ? currentLearnerData.name : 'Student'}? 🚀</h1>
+                    <p style="color: var(--text-secondary); font-size: 18px;">Master new skills with interactive paths and custom assessments.</p>
                 </div>
                 
-                <div class="card-header">
-                    <h3>My Completed Assessments</h3>
-                </div>
-                <div class="item-list" id="my-history-list">
-                    <p style="color: var(--text-secondary); text-align: center;">No history yet.</p>
-                </div>
-            </div>
+                <div id="study-assistant-container"></div>
+                
+                <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                    <div class="card">
+                        <h2 style="font-size: 24px;">Design Your Assessment & Path</h2>
+                        <p style="color: var(--text-secondary); margin-bottom: 24px;">Target specific skills to generate personalized test runs.</p>
+                        
+                        <form id="generator-form">
+                            <div class="form-group">
+                                <label>Target Skill</label>
+                                <select id="gen-skill" required><option value="">Loading skill matrix...</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Proficiency Target</label>
+                                <select id="gen-difficulty" required>
+                                    <option value="Beginner">Beginner Tier</option>
+                                    <option value="Intermediate">Intermediate Tier</option>
+                                    <option value="Advanced">Mastery Tier</option>
+                                </select>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <div class="form-group">
+                                    <label>Question Count</label>
+                                    <input type="number" id="gen-questions" min="1" max="50" value="5" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Time Limit (Mins)</label>
+                                    <input type="number" id="gen-time" min="1" max="120" value="10" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Target Path Hours</label>
+                                <input type="number" id="gen-path-time" min="1" max="100" value="20" required>
+                            </div>
+                            
+                            <div style="display: flex; gap: 16px; margin-top: 24px;">
+                                <button type="button" id="btn-gen-quiz" class="btn" style="flex: 1;">Generate Assessment</button>
+                                <button type="button" id="btn-gen-path" class="btn" style="flex: 1; background: var(--bg-surface-hover); color: var(--primary);">Generate Path</button>
+                            </div>
+                        </form>
+                    </div>
 
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h2>My Enrollments</h2>
+                            <button onclick="loadMyPaths()" class="btn" style="padding: 6px 12px; font-size: 13px;">Sync ↻</button>
+                        </div>
+                        <div class="item-list" id="my-paths-list" style="margin-bottom: 32px; min-height: 100px;">
+                            <p style="color: var(--text-secondary); text-align: center;">Syncing cloud paths...</p>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h2>Pending Assessments</h2>
+                            <button onclick="loadMyAssessments()" class="btn" style="padding: 6px 12px; font-size: 13px;">Sync ↻</button>
+                        </div>
+                        <ul class="activity-list" id="my-assessments-list" style="margin-bottom: 32px; min-height: 100px;">
+                            <p style="color: var(--text-secondary); text-align: center;">Checking tasks...</p>
+                        </ul>
+                        
+                        <h2 style="margin-bottom: 24px;">Assessment History</h2>
+                        <ul class="activity-list" id="my-history-list">
+                            <p style="color: var(--text-secondary); text-align: center;">No history found.</p>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </div>
     `;
@@ -904,131 +927,123 @@ async function generatePathLogic(skill_id, difficulty, targetHours) {
 
 // --- Owner Global Dashboard ---
 async function renderOwnerDashboard() {
+    // Set theme for Owner
+    document.body.className = 'theme-owner';
+
     appDiv.innerHTML = `
-        <div class="dashboard-nav">
-            <h2>Admin Control Center ⚡</h2>
-            <div class="user-info">
-                <span>Owner: ${currentUser.email}</span>
-                <button id="logout-btn" class="btn btn-secondary" style="width: auto; padding: 0.5rem 1rem;">Log Out</button>
-            </div>
-        </div>
-        <div class="dashboard-grid">
-            <!-- Left Column: Master Data Forms -->
-            <div class="card delay-1" id="admin-section">
-                <div class="card-header" style="border-color: var(--secondary-color);">
-                    <h3 style="color: var(--secondary-color);">Manage Master Data</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Add standard skills, paths, and questions.</p>
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="brand-logo" style="margin-bottom: 40px; color: #ffffff;">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 3c-4.418 0-8 3.582-8 8 0 2.45 1.104 4.64 2.833 6.096-.282.721-.762 1.488-1.5 2.196a.5.5 0 0 0 .346.854c1.782.023 3.32-.472 4.41-1.189C10.74 18.828 11.362 19 12 19c4.418 0 8-3.582 8-8s-3.582-8-8-8zm0 14c-.61 0-1.205-.09-1.776-.256a.5.5 0 0 0-.486.104c-.87.674-2.04 1.1-3.32 1.15.545-.63 1-1.34 1.258-2.115a.5.5 0 0 0-.17-.55C6.162 14.07 5 12.164 5 11c0-3.86 3.14-7 7-7s7 3.14 7 7-3.14 7-7 7z" fill-rule="nonzero"/>
+                        <circle cx="12" cy="11" r="3" fill="#ffffff" opacity="0.8"/>
+                        <path d="M12 8v6M9 11h6" stroke="var(--primary-dark)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Skillex
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1rem;">
+                
+                <div style="margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border-color);">
+                    <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--primary);">Admin User</div>
+                    <div style="font-weight: 600; font-size: 16px; margin-top: 4px; word-break: break-all;">${currentUser.email}</div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <div class="sidebar-nav-item active">◧ Platform Overview</div>
+                    <div class="sidebar-nav-item" id="logout-btn">⏏ Secure Logout</div>
+                </nav>
+            </aside>
+            
+            <!-- Main Content -->
+            <main class="main-content">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px;">
+                    <div>
+                        <h1 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 8px;">Command Center</h1>
+                        <p style="color: var(--text-secondary); font-size: 16px;">Manage platform data and monitor real-time activity.</p>
+                    </div>
+                    <button onclick="loadGlobalStats()" class="btn" style="padding: 10px 20px;">Force Sync Data ↻</button>
+                </div>
+                
+                <div class="metrics-grid" id="global-metrics-container">
+                    <p>Fetching real-time metrics...</p>
+                </div>
+                
+                <div class="grid" style="grid-template-columns: 1fr 1fr; align-items: start;">
+                    <div style="display: flex; flex-direction: column; gap: 32px;">
+                        <div class="card">
+                            <h2 style="font-size: 20px; display: flex; align-items: center; gap: 12px;">
+                                <span style="background: var(--primary); width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 12px;">1</span>
+                                Instantiate Skill
+                            </h2>
+                            <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 14px;">Skills immediately synchronize and are available for path creation.</p>
+                            <form id="form-create-skill">
+                                <div class="form-group"><label>Skill Identifier</label><input type="text" id="admin-skill-name" required></div>
+                                <div class="form-group"><label>Global Category</label><input type="text" id="admin-skill-cat" required></div>
+                                <button type="submit" class="btn" style="width: 100%;">Provision Skill</button>
+                            </form>
+                        </div>
+                        
+                        <div class="card">
+                            <h2 style="font-size: 20px; display: flex; align-items: center; gap: 12px;">
+                                <span style="background: var(--primary); width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 12px;">2</span>
+                                Synthesize Path Template
+                            </h2>
+                            <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 14px;">Craft structured learning flows based on available active skills.</p>
+                            <form id="form-create-path">
+                                <div class="form-group"><label>Target Skill</label><select id="admin-path-skill" required></select></div>
+                                <div class="form-group"><label>Curriculum Title</label><input type="text" id="admin-path-title" required></div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                    <div class="form-group"><label>Difficulty</label>
+                                        <select id="admin-path-diff" required><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+                                    </div>
+                                    <div class="form-group"><label>Duration (Hrs)</label><input type="number" id="admin-path-dur" required value="40"></div>
+                                </div>
+                                <button type="submit" class="btn" style="width: 100%;">Compile Path</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h2 style="font-size: 20px; display: flex; align-items: center; gap: 12px;">
+                                <span style="background: var(--primary); width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 12px;">3</span>
+                                Populate Question Bank
+                            </h2>
+                            <form id="form-create-question" style="margin-top: 24px;">
+                                <div class="form-group"><label>Linked Skill</label><select id="admin-q-skill" required></select></div>
+                                <div class="form-group"><label>Difficulty</label>
+                                    <select id="admin-q-diff" required><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+                                </div>
+                                <div class="form-group"><label>Question Text</label><input type="text" id="admin-q-text" required></div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                    <div class="form-group"><input type="text" id="admin-q-a" placeholder="Option A" required></div>
+                                    <div class="form-group"><input type="text" id="admin-q-b" placeholder="Option B" required></div>
+                                    <div class="form-group"><input type="text" id="admin-q-c" placeholder="Option C" required></div>
+                                    <div class="form-group"><input type="text" id="admin-q-d" placeholder="Option D" required></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Correct Option</label>
+                                    <select id="admin-q-correct" required><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                                </div>
+                                <button type="submit" class="btn" style="width: 100%;">Inject Question</button>
+                            </form>
+                        </div>
+                    </div>
                     
-                    <!-- Form: Create Skill -->
-                    <div style="background: #fdfcfb; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
-                        <h4 style="margin-bottom: 1rem;">1. Create Skill</h4>
-                        <form id="form-create-skill">
-                            <div class="input-group">
-                                <label>Skill Name</label>
-                                <input type="text" id="admin-skill-name" required placeholder="e.g. Next.js">
-                            </div>
-                            <div class="input-group">
-                                <label>Category</label>
-                                <input type="text" id="admin-skill-cat" required placeholder="e.g. Web Development">
-                            </div>
-                            <button type="submit" class="btn">Save Skill</button>
-                        </form>
+                    <div style="display: flex; flex-direction: column; gap: 32px;">
+                        <div class="card">
+                            <h2 style="font-size: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 24px;">Live Assessment Feed</h2>
+                            <ul class="activity-list" id="global-assessments-list">
+                                <p style="color: var(--text-secondary); text-align: center;">Retrieving feed...</p>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <h2 style="font-size: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 24px;">Live Path Enrollments</h2>
+                            <ul class="activity-list" id="global-paths-list">
+                                <p style="color: var(--text-secondary); text-align: center;">Retrieving feed...</p>
+                            </ul>
+                        </div>
                     </div>
-
-                    <!-- Form: Create Path Template -->
-                    <div style="background: #fdfcfb; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
-                        <h4 style="margin-bottom: 1rem;">2. Create Path Template</h4>
-                        <form id="form-create-path">
-                            <div class="input-group">
-                                <label>Link to Skill</label>
-                                <select id="admin-path-skill" required></select>
-                            </div>
-                            <div class="input-group">
-                                <label>Title</label>
-                                <input type="text" id="admin-path-title" required placeholder="e.g. Next.js Masterclass">
-                            </div>
-                            <div class="input-group">
-                                <label>Difficulty Level</label>
-                                <select id="admin-path-diff" required>
-                                    <option value="Beginner">Beginner</option>
-                                    <option value="Intermediate">Intermediate</option>
-                                    <option value="Advanced">Advanced</option>
-                                </select>
-                            </div>
-                            <div class="input-group">
-                                <label>Base Duration (Hours)</label>
-                                <input type="number" id="admin-path-dur" required value="40">
-                            </div>
-                            <button type="submit" class="btn">Save Template</button>
-                        </form>
-                    </div>
-
-                    <!-- Form: Add Question -->
-                    <div style="background: #fdfcfb; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
-                        <h4 style="margin-bottom: 1rem;">3. Add Question to Bank</h4>
-                        <form id="form-create-question">
-                            <div class="input-group">
-                                <label>Link to Skill</label>
-                                <select id="admin-q-skill" required></select>
-                            </div>
-                            <div class="input-group">
-                                <label>Difficulty Level</label>
-                                <select id="admin-q-diff" required>
-                                    <option value="Beginner">Beginner</option>
-                                    <option value="Intermediate">Intermediate</option>
-                                    <option value="Advanced">Advanced</option>
-                                </select>
-                            </div>
-                            <div class="input-group">
-                                <label>Question Text</label>
-                                <textarea id="admin-q-text" rows="3" required style="width: 100%; border-radius: 8px; background: #fafaf9; border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.75rem; font-family: var(--font-body);"></textarea>
-                            </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem;">
-                                <input type="text" id="admin-q-a" placeholder="Option A" required style="padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid var(--border-color); background: #fafaf9; color: var(--text-primary); margin-bottom: 0.5rem; font-family: var(--font-body);">
-                                <input type="text" id="admin-q-b" placeholder="Option B" required style="padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid var(--border-color); background: #fafaf9; color: var(--text-primary); margin-bottom: 0.5rem; font-family: var(--font-body);">
-                                <input type="text" id="admin-q-c" placeholder="Option C" required style="padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid var(--border-color); background: #fafaf9; color: var(--text-primary); margin-bottom: 0.5rem; font-family: var(--font-body);">
-                                <input type="text" id="admin-q-d" placeholder="Option D" required style="padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid var(--border-color); background: #fafaf9; color: var(--text-primary); margin-bottom: 0.5rem; font-family: var(--font-body);">
-                            </div>
-                            <div class="input-group">
-                                <label>Correct Option (Letter)</label>
-                                <select id="admin-q-correct" required>
-                                    <option value="A">A</option>
-                                    <option value="B">B</option>
-                                    <option value="C">C</option>
-                                    <option value="D">D</option>
-                                </select>
-                            </div>
-                            <button type="submit" class="btn">Add Question</button>
-                        </form>
-                    </div>
-
                 </div>
-            </div>
-
-            <!-- Right Column: Global Stats -->
-            <div class="card delay-2">
-                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                    <h3>Platform Activity</h3>
-                    <button onclick="loadGlobalStats()" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Refresh</button>
-                </div>
-                
-                <h4 style="margin-top: 1rem;">High-Level Metrics</h4>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;" id="global-metrics-container">
-                    <p style="color: var(--text-secondary);">Loading metrics...</p>
-                </div>
-
-                <h4>Recent Student Assessments</h4>
-                <div class="item-list" id="global-assessments-list" style="margin-bottom: 2rem;">
-                    <p style="color: var(--text-secondary); text-align: center;">Loading...</p>
-                </div>
-                
-                <h4>Recent Student Paths</h4>
-                <div class="item-list" id="global-paths-list">
-                    <p style="color: var(--text-secondary); text-align: center;">Loading...</p>
-                </div>
-            </div>
+            </main>
         </div>
     `;
 
@@ -1049,13 +1064,13 @@ async function loadGlobalStats() {
     
     if (metricsDiv) {
         metricsDiv.innerHTML = `
-            <div style="background: #fdfcfb; border: 1px solid var(--border-color); padding: 1.5rem 1rem; border-radius: 8px; text-align: center; box-shadow: var(--shadow-sm);">
-                <h2 style="color: var(--primary-color); margin-bottom: 0;">${studentCount || 0}</h2>
-                <span style="font-size: 0.8rem; color: var(--text-secondary);">Learners</span>
+            <div class="card" style="text-align: center; padding: 24px;">
+                <div style="font-size: 48px; font-weight: 800; margin-bottom: 8px;" class="text-gradient">${studentCount || 0}</div>
+                <div style="color: var(--text-secondary); font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: 1px;">Registered Learners</div>
             </div>
-            <div style="background: #fdfcfb; border: 1px solid var(--border-color); padding: 1.5rem 1rem; border-radius: 8px; text-align: center; box-shadow: var(--shadow-sm);">
-                <h2 style="color: var(--primary-color); margin-bottom: 0;">${asmCount || 0}</h2>
-                <span style="font-size: 0.8rem; color: var(--text-secondary);">Assessments</span>
+            <div class="card" style="text-align: center; padding: 24px;">
+                <div style="font-size: 48px; font-weight: 800; margin-bottom: 8px;" class="text-gradient">${asmCount || 0}</div>
+                <div style="color: var(--text-secondary); font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: 1px;">Assessments Taken</div>
             </div>
         `;
     }
@@ -1071,15 +1086,18 @@ async function loadGlobalStats() {
     if (asmList) {
         if (asmData && asmData.length > 0) {
             asmList.innerHTML = asmData.map(a => `
-                <div class="list-item">
-                    <div class="item-info">
-                        <strong>${a.learner?.name}</strong> taken <em>${a.skill?.skill_name}</em>
-                        <p style="font-size: 0.8rem;">Score: ${a.score !== null ? a.score + '/' + a.max_questions : 'Pending'}</p>
+                <li style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
+                    <div style="font-size: 15px;">
+                        <strong style="color: var(--text-primary);">${a.learner?.name}</strong> processed <span style="color: var(--primary-light);">${a.skill?.skill_name}</span>
                     </div>
-                </div>
+                    <div style="font-size: 13px; color: var(--text-secondary); display: flex; justify-content: space-between; width: 100%;">
+                        <span>Score: ${a.score !== null ? `<strong style="color: var(--accent);">${a.score}/${a.max_questions}</strong>` : `<span style="color:var(--accent)">In Progress</span>`}</span>
+                        <span style="opacity: 0.7;">${new Date(a.created_at).toLocaleDateString()}</span>
+                    </div>
+                </li>
             `).join('');
         } else {
-            asmList.innerHTML = '<p>No assessments recorded yet.</p>';
+            asmList.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">No assessment activity.</p>';
         }
     }
 
@@ -1094,15 +1112,18 @@ async function loadGlobalStats() {
     if (pathList) {
         if (pathData && pathData.length > 0) {
             pathList.innerHTML = pathData.map(p => `
-                <div class="list-item">
-                    <div class="item-info">
-                        <strong>${p.learner?.name}</strong> enrolled in <em>${p.path_template?.title || 'Custom'}</em>
-                        <p style="font-size: 0.8rem;">Target Duration: ${p.total_duration} hrs</p>
+                <li style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
+                    <div style="font-size: 15px;">
+                        <strong style="color: var(--text-primary);">${p.learner?.name}</strong> enrolled in <span style="color: var(--primary-light);">${p.path_template?.title || 'Custom Workflow'}</span>
                     </div>
-                </div>
+                    <div style="font-size: 13px; color: var(--text-secondary); display: flex; justify-content: space-between; width: 100%;">
+                        <span>Allocation: <strong style="color: var(--text-primary);">${p.total_duration} hrs</strong></span>
+                        <span style="opacity: 0.7;">${new Date(p.enrollment_date).toLocaleDateString()}</span>
+                    </div>
+                </li>
             `).join('');
         } else {
-            pathList.innerHTML = '<p>No paths recorded yet.</p>';
+            pathList.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">No path activity.</p>';
         }
     }
 }
