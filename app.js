@@ -138,11 +138,32 @@ function renderAuth(isLogin = true) {
             const role = document.getElementById('role-select').value;
             const passcode = document.getElementById('owner-passcode').value;
             
-            if (role === 'owner' && passcode !== 'OWNER2026!') {
-                showNotification("Invalid owner passcode!", "error");
-                submitBtn.innerText = 'Create Account';
-                submitBtn.disabled = false;
-                return;
+            if (role === 'owner') {
+                const VALID_OWNERS = [
+                    { name: 'Thasni', email: 'thasni@gmail.com', password: 'Thasni@123' },
+                    { name: 'Rahana', email: 'rahana@gmail.com', password: 'Rahana@123' },
+                    { name: 'Steena', email: 'steena@gmail.com', password: 'Steena@123' }
+                ];
+
+                if (passcode !== 'OWNER2026!') {
+                    showNotification("Invalid owner passcode!", "error");
+                    submitBtn.innerText = 'Create Account';
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                const isAuthorized = VALID_OWNERS.some(o => 
+                    o.email.toLowerCase() === email.toLowerCase() &&
+                    o.password === password &&
+                    o.name.toLowerCase() === name.toLowerCase()
+                );
+
+                if (!isAuthorized) {
+                    showNotification("Unrecognized owner credentials! Access denied.", "error");
+                    submitBtn.innerText = 'Create Account';
+                    submitBtn.disabled = false;
+                    return;
+                }
             }
 
             res = await supabaseClient.auth.signUp({
